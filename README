@@ -1,0 +1,8 @@
+# Multi-Document Intelligence Workbench
+
+Full-stack app (React, Node.js, TypeScript) that compares multiple uploaded documents
+and returns source-traceable findings.
+
+Planning docs: [`docs/planning/`](docs/planning/)
+
+_Full README (setup, architecture, limitations, security) is added at the end of the build._
