@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import multer from "multer";
 import { z } from "zod";
 import type { AppConfig } from "../config.js";
@@ -33,6 +34,20 @@ export function createRunsRouter(dependencies: RunsRouterDependencies): Router {
     limits: {
       fileSize: config.MAX_FILE_SIZE_MB * 1024 * 1024,
       files: config.MAX_FILES_PER_RUN,
+    },
+  });
+  const uploadRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_request, response) => {
+      response.status(429).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Too many upload requests. Try again later.",
+        },
+      });
     },
   });
 
@@ -90,6 +105,7 @@ export function createRunsRouter(dependencies: RunsRouterDependencies): Router {
 
   router.post(
     "/:runId/documents",
+    uploadRateLimit,
     multipart.array("files"),
     async (request, response) => {
       const runId = runIdSchema.parse(request.params.runId);

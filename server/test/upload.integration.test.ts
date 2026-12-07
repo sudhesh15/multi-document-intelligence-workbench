@@ -36,15 +36,21 @@ describe("upload routes", () => {
         filename: "renamed_binary.txt",
         contentType: "text/plain",
       })
+      .attach("files", Buffer.from("unsupported format"), {
+        filename: "unsupported.exe",
+        contentType: "application/octet-stream",
+      })
       .expect(200);
     const results = (response.body as { results: UploadItemResult[] }).results;
 
-    expect(results.map((item) => item.ok)).toEqual([true, false, false]);
+    expect(results.map((item) => item.ok)).toEqual([true, false, false, false]);
     expect(results[0]?.document?.status).toBe("parsed");
     expect(results[1]?.document?.status).toBe("failed");
     expect(results[1]?.error?.code).toBe("UNREADABLE_DOCUMENT");
     expect(results[2]?.document).toBeNull();
     expect(results[2]?.error?.code).toBe("UNSUPPORTED_TYPE");
+    expect(results[3]?.document?.status).toBe("unsupported");
+    expect(results[3]?.error?.code).toBe("UNSUPPORTED_TYPE");
 
     const run = (
       await request(context.app).get(`/api/runs/${runId}`).expect(200)
@@ -52,6 +58,7 @@ describe("upload routes", () => {
     expect(run.documents.map((document) => document.status).sort()).toEqual([
       "failed",
       "parsed",
+      "unsupported",
     ]);
   });
 

@@ -184,6 +184,15 @@ export class UploadService {
       } catch {
         // Preserve the database error as the per-file result.
       }
+      if (this.documents.findByRunAndSha256(runId, sha256)) {
+        return this.failure(
+          displayName,
+          createAppError(
+            "VALIDATION_ERROR",
+            "This file is already in the run.",
+          ),
+        );
+      }
       return this.failure(
         displayName,
         createAppError("STORAGE_ERROR", "The file could not be recorded."),

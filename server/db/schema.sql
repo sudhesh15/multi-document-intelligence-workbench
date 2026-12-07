@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 CREATE INDEX IF NOT EXISTS idx_documents_run ON documents(run_id);
 CREATE INDEX IF NOT EXISTS idx_documents_sha ON documents(run_id, sha256);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_documents_sha_unique
+  ON documents(run_id, sha256) WHERE sha256 IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS extracted_fields (
   id          TEXT PRIMARY KEY,
