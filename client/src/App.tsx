@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ApiClientError, analyze, deleteDocument, uploadDocuments } from "./api/client.js";
 import { DocumentList } from "./components/DocumentList.js";
+import { ResultsTabs } from "./components/ResultsTabs.js";
 import { PromptBox } from "./components/PromptBox.js";
 import { UploadPanel } from "./components/UploadPanel.js";
+import { WarningsBanner } from "./components/WarningsBanner.js";
 import { useRun } from "./hooks/useRun.js";
 import "./styles.css";
 
@@ -11,12 +13,12 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [analysisComplete, setAnalysisComplete] = useState(false);
+  const [resultsVisible, setResultsVisible] = useState(false);
 
   async function handleUpload(files: File[]) {
     if (!run) return;
     setError(null);
-    setAnalysisComplete(false);
+    setResultsVisible(false);
     try {
       const results = await uploadDocuments(run.id, files);
       await refresh();
@@ -36,7 +38,7 @@ export function App() {
     try {
       await deleteDocument(run.id, documentId);
       await refresh();
-      setAnalysisComplete(false);
+      setResultsVisible(false);
     } catch (cause: unknown) {
       setError(messageFor(cause));
     } finally {
@@ -47,11 +49,11 @@ export function App() {
   async function handleAnalyze(prompt: string) {
     if (!run) return;
     setError(null);
-    setAnalysisComplete(false);
+    setResultsVisible(false);
     setBusy(true);
     try {
       updateRun(await analyze(run.id, { prompt }));
-      setAnalysisComplete(true);
+      setResultsVisible(true);
     } catch (cause: unknown) {
       setError(messageFor(cause));
     } finally {
@@ -93,8 +95,6 @@ export function App() {
 
         {loading && <div className="notice loading-notice" role="status"><span className="spinner" /> Preparing your workspace…</div>}
         {(startupError || error) && <div className="notice error-notice" role="alert"><span aria-hidden="true">!</span>{startupError ?? error}</div>}
-        {analysisComplete && <div className="notice success-notice" role="status"><span aria-hidden="true">✓</span>Analysis complete. Your results are ready for the next workspace section.</div>}
-
         <div className="work-grid">
           <div className="main-column">
             <UploadPanel
@@ -130,6 +130,12 @@ export function App() {
             </aside>
           </div>
         </div>
+        {resultsVisible && run?.result && (
+          <div className="results-workspace">
+            <WarningsBanner warnings={run.result.warnings} />
+            <ResultsTabs prompt={run.prompt} result={run.result} />
+          </div>
+        )}
         <footer className="page-footer"><span>FOLIO WORKBENCH</span><span>Structured review, made clearer.</span></footer>
       </main>
     </div>

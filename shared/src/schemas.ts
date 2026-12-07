@@ -137,12 +137,27 @@ export const ComparisonRow = z.object({
   ),
 });
 
+export const ExtractedFieldView = z.object({
+  documentId: z.string().uuid(),
+  documentName: z.string(),
+  fieldId: z.string(),
+  key: z.string(),
+  label: z.string(),
+  value: z.string(),
+  category: FieldCategory,
+  evidence: z.string(),
+  location: z.string().nullable(),
+  verified: z.boolean(),
+  origin: z.enum(["llm_extracted", "parser_computed"]),
+});
+
 export const AnalysisResult = z.object({
   summary: z.string(),
   summaryKind: z.literal("ai_interpretation"),
   comparisonTable: z.array(ComparisonRow),
   findings: z.array(Finding),
   warnings: z.array(z.string()),
+  keyValues: z.array(ExtractedFieldView).optional(),
 });
 
 export const RunDto = z.object({
@@ -195,6 +210,7 @@ export type DocumentDto = z.infer<typeof DocumentDto>;
 export type Source = z.infer<typeof Source>;
 export type Finding = z.infer<typeof Finding>;
 export type ComparisonRow = z.infer<typeof ComparisonRow>;
+export type ExtractedFieldView = z.infer<typeof ExtractedFieldView>;
 export type AnalysisResult = z.infer<typeof AnalysisResult>;
 export type RunDto = z.infer<typeof RunDto>;
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequest>;

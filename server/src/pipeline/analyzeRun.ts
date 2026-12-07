@@ -233,6 +233,7 @@ export class AnalysisService {
       const result: AnalysisResult = {
         ...applied.result,
         warnings: [...warnings, ...applied.warnings],
+        keyValues: this.keyValuesForRun(runId),
       };
       this.persistResult(runId, result);
       return result;
@@ -310,7 +311,33 @@ export class AnalysisService {
       comparisonTable,
       findings: this.findings.listByRunId(runId),
       warnings: parseWarnings(run.warningsJson),
+      keyValues: this.keyValuesForRun(runId),
     };
+  }
+
+  private keyValuesForRun(runId: string) {
+    const documentsById = new Map(
+      this.documents
+        .listByRunId(runId)
+        .map((document) => [document.id, document]),
+    );
+    return this.fields.listByRunId(runId).flatMap((field) => {
+      const document = documentsById.get(field.documentId);
+      if (!document || document.status !== "parsed") return [];
+      return [{
+        documentId: document.id,
+        documentName: document.originalName,
+        fieldId: field.id,
+        key: field.key,
+        label: field.label,
+        value: field.value,
+        category: field.category,
+        evidence: field.evidence,
+        location: field.location,
+        verified: field.verified,
+        origin: field.origin,
+      }];
+    });
   }
 
   private async extractOneDocument(document: DocumentRecord): Promise<{
