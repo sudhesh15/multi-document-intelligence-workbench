@@ -152,6 +152,15 @@ export class DocumentRepository {
     return row.count;
   }
 
+  findByRunAndSha256(runId: string, sha256: string): DocumentRecord | null {
+    const row = this.database
+      .prepare(
+        "SELECT * FROM documents WHERE run_id = ? AND sha256 = ? LIMIT 1",
+      )
+      .get(runId, sha256) as DocumentRow | undefined;
+    return row ? toDocumentRecord(row) : null;
+  }
+
   delete(id: string): boolean {
     return (
       this.database.prepare("DELETE FROM documents WHERE id = ?").run(id)

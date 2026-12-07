@@ -15,14 +15,18 @@
     "better-sqlite3": "^12.4.1",
     "express": "^5.1.0",
     "file-type": "^22.3.0",
+    "multer": "^2.5.0",
     "papaparse": "^5.7.1",
     "unpdf": "^3.0.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
     "@types/express": "^5.0.5",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.10.1",
     "@types/papaparse": "^5.5.2",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

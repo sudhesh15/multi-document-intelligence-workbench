@@ -76,6 +76,39 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
+  if (isMulterError(error)) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      const appError = createAppError(
+        "FILE_TOO_LARGE",
+        "The uploaded file exceeds the size limit.",
+      );
+      response.status(appError.status).json({
+        error: { code: appError.code, message: appError.message },
+      });
+      return;
+    }
+
+    if (error.code === "LIMIT_FILE_COUNT") {
+      const appError = createAppError(
+        "TOO_MANY_FILES",
+        "The upload contains too many files.",
+      );
+      response.status(appError.status).json({
+        error: { code: appError.code, message: appError.message },
+      });
+      return;
+    }
+
+    const appError = createAppError(
+      "VALIDATION_ERROR",
+      "The upload request is invalid.",
+    );
+    response.status(appError.status).json({
+      error: { code: appError.code, message: appError.message },
+    });
+    return;
+  }
+
   response.status(500).json({
     error: {
       code: ErrorCode.enum.INTERNAL_ERROR,
@@ -83,3 +116,16 @@ export const errorHandler: ErrorRequestHandler = (
     },
   });
 };
+
+interface MulterLikeError extends Error {
+  code: string;
+}
+
+function isMulterError(error: unknown): error is MulterLikeError {
+  return (
+    error instanceof Error &&
+    error.name === "MulterError" &&
+    "code" in error &&
+    typeof error.code === "string"
+  );
+}
