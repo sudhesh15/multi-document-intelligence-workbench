@@ -12,6 +12,7 @@
     "dev": "concurrently -k -n server,client -c blue,green \"npm:dev --workspace @workbench/server\" \"npm:dev --workspace @workbench/client\"",
     "build": "npm run build --workspace @workbench/shared && npm run build --workspace @workbench/server && npm run build --workspace @workbench/client",
     "lint": "eslint .",
+    "test": "npm run test --workspace @workbench/server",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -24,6 +25,7 @@
     "globals": "^16.5.0",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.48.1"
+    "typescript-eslint": "^8.48.1",
+    "vitest": "^5.1.2"
   }
 }
