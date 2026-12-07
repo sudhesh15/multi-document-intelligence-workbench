@@ -32,23 +32,36 @@ export function DocumentList({
     <ul className="document-list">
       {documents.map((document) => (
         <li className="document-row" key={document.id}>
-          <div className={`file-glyph file-${document.detectedType ?? "unknown"}`} aria-hidden="true">
+          <div
+            className={`file-glyph file-${document.detectedType ?? "unknown"}`}
+            aria-hidden="true"
+          >
             {(document.detectedType ?? "FILE").toUpperCase()}
           </div>
           <div className="document-info">
-            <span className="document-name" title={document.originalName}>{document.originalName}</span>
-            <span className="document-meta">
-              {document.detectedType?.toUpperCase() ?? "Unknown type"} <span aria-hidden="true">·</span> {formatBytes(document.sizeBytes)}
+            <span className="document-name" title={document.originalName}>
+              {document.originalName}
             </span>
-            {document.errorMessage && <span className="document-error">{document.errorMessage}</span>}
+            <span className="document-meta">
+              {document.detectedType?.toUpperCase() ?? "Unknown type"}{" "}
+              <span aria-hidden="true">·</span>{" "}
+              {formatBytes(document.sizeBytes)}
+            </span>
+            {document.errorMessage && (
+              <span className="document-error">{document.errorMessage}</span>
+            )}
             {document.truncated && (
               <span className="document-warning">
-                Content truncated at {document.textLength?.toLocaleString() ?? "the configured limit"} characters
+                Content truncated at{" "}
+                {document.textLength?.toLocaleString() ??
+                  "the configured limit"}{" "}
+                characters
               </span>
             )}
           </div>
           <span className={`status-pill status-${document.status}`}>
-            <span className="status-dot" aria-hidden="true" />{statusLabels[document.status]}
+            <span className="status-dot" aria-hidden="true" />
+            {statusLabels[document.status]}
           </span>
           <button
             className="remove-button"

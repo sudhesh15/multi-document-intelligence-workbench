@@ -11,14 +11,8 @@ import {
 } from "@workbench/shared";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { AppError } from "../errors.js";
-import {
-  PASS1_SYSTEM_PROMPT,
-  PASS2_SYSTEM_PROMPT,
-} from "./prompts.js";
-import type {
-  LLMProvider,
-  LlmDocumentInput,
-} from "./LLMProvider.js";
+import { PASS1_SYSTEM_PROMPT, PASS2_SYSTEM_PROMPT } from "./prompts.js";
+import type { LLMProvider, LlmDocumentInput } from "./LLMProvider.js";
 
 const EXTRACTION_TOOL = "extract_document_fields";
 const ANALYSIS_TOOL = "analyze_documents";
@@ -164,7 +158,9 @@ export class AnthropicProvider implements LLMProvider {
         return await this.sendMessage(params);
       } catch (error) {
         const status = statusCode(error);
-        const retryable = status === 429 || (status !== undefined && status >= 500 && status < 600);
+        const retryable =
+          status === 429 ||
+          (status !== undefined && status >= 500 && status < 600);
         if (!retryable || attempt === MAX_API_ATTEMPTS - 1) {
           throw new AppError(
             "LLM_UNAVAILABLE",
@@ -209,7 +205,10 @@ function formatIssues(error: {
   issues: { path: PropertyKey[]; message: string }[];
 }): string {
   return error.issues
-    .map((issue) => `${issue.path.map(String).join(".") || "output"}: ${issue.message}`)
+    .map(
+      (issue) =>
+        `${issue.path.map(String).join(".") || "output"}: ${issue.message}`,
+    )
     .join("; ");
 }
 

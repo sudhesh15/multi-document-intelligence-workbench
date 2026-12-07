@@ -33,21 +33,33 @@ export function PromptBox({
           <p className="eyebrow">02 / INSTRUCTION</p>
           <h2 id="prompt-heading">What should we look for?</h2>
         </div>
-        <span className="step-mark" aria-hidden="true">02</span>
+        <span className="step-mark" aria-hidden="true">
+          02
+        </span>
       </div>
-      <label className="visually-hidden" htmlFor="analysis-prompt">Analysis instruction</label>
+      <label className="visually-hidden" htmlFor="analysis-prompt">
+        Analysis instruction
+      </label>
       <textarea
         id="analysis-prompt"
         className="prompt-input"
         value={prompt}
-        onChange={(event) => setPrompt(event.currentTarget.value.slice(0, 2000))}
+        onChange={(event) =>
+          setPrompt(event.currentTarget.value.slice(0, 2000))
+        }
         placeholder="For example: Compare the company names, registered addresses, and licence details across these documents."
         minLength={5}
         maxLength={2000}
         disabled={disabled || busy}
       />
       <div className="prompt-footer">
-        <span className={prompt.length > 0 && prompt.trim().length < 5 ? "counter counter-invalid" : "counter"}>
+        <span
+          className={
+            prompt.length > 0 && prompt.trim().length < 5
+              ? "counter counter-invalid"
+              : "counter"
+          }
+        >
           {prompt.length.toLocaleString()} / 2,000
         </span>
         <div className="example-chips" aria-label="Example instructions">
@@ -78,10 +90,23 @@ export function PromptBox({
           disabled={!canAnalyze}
           onClick={() => void onAnalyze(prompt.trim())}
         >
-          {busy ? <><span className="spinner" aria-hidden="true" /> Extracting and comparing…</> : <>Analyse documents <span aria-hidden="true">↗</span></>}
+          {busy ? (
+            <>
+              <span className="spinner" aria-hidden="true" /> Extracting and
+              comparing…
+            </>
+          ) : (
+            <>
+              Analyse documents <span aria-hidden="true">↗</span>
+            </>
+          )}
         </button>
       </div>
-      {busy && <p className="loading-caption" role="status">Extracting from each document, then comparing…</p>}
+      {busy && (
+        <p className="loading-caption" role="status">
+          Extracting from each document, then comparing…
+        </p>
+      )}
     </section>
   );
 }

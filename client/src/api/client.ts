@@ -11,14 +11,16 @@ import {
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 const uploadItemsSchema = UploadItemResult.array();
 const uploadResponseSchema = {
-  safeParse(value: unknown):
-    | { success: true; data: UploadItemResultType[] }
-    | { success: false } {
+  safeParse(
+    value: unknown,
+  ): { success: true; data: UploadItemResultType[] } | { success: false } {
     if (typeof value !== "object" || value === null || !("results" in value)) {
       return { success: false };
     }
     const result = uploadItemsSchema.safeParse(value.results);
-    return result.success ? { success: true, data: result.data } : { success: false };
+    return result.success
+      ? { success: true, data: result.data }
+      : { success: false };
   },
 };
 
@@ -85,9 +87,7 @@ async function request<T>(
   path: string,
   init: RequestInit,
   schema?: {
-    safeParse(value: unknown):
-      | { success: true; data: T }
-      | { success: false };
+    safeParse(value: unknown): { success: true; data: T } | { success: false };
   },
 ): Promise<T> {
   let response: Response;

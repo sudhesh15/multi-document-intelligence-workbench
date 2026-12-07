@@ -12,7 +12,10 @@ export function CopyButtons({ prompt, result }: CopyButtonsProps) {
   const [copyError, setCopyError] = useState(false);
 
   async function copy(format: "markdown" | "json") {
-    const text = format === "markdown" ? formatAsMarkdown(prompt, result) : formatAsJson(result);
+    const text =
+      format === "markdown"
+        ? formatAsMarkdown(prompt, result)
+        : formatAsJson(result);
     setCopyError(false);
     try {
       if (navigator.clipboard?.writeText) {
@@ -21,7 +24,10 @@ export function CopyButtons({ prompt, result }: CopyButtonsProps) {
         copyWithTextarea(text);
       }
       setCopied(format);
-      window.setTimeout(() => setCopied((current) => current === format ? null : current), 1800);
+      window.setTimeout(
+        () => setCopied((current) => (current === format ? null : current)),
+        1800,
+      );
     } catch {
       setCopyError(true);
       setCopied(null);
@@ -31,13 +37,25 @@ export function CopyButtons({ prompt, result }: CopyButtonsProps) {
   return (
     <div className="copy-controls">
       <span className="copy-label">EXPORT</span>
-      <button type="button" className="copy-button" onClick={() => void copy("markdown")}>
+      <button
+        type="button"
+        className="copy-button"
+        onClick={() => void copy("markdown")}
+      >
         {copied === "markdown" ? "Copied" : "Copy as Markdown"}
       </button>
-      <button type="button" className="copy-button" onClick={() => void copy("json")}>
+      <button
+        type="button"
+        className="copy-button"
+        onClick={() => void copy("json")}
+      >
         {copied === "json" ? "Copied" : "Copy as JSON"}
       </button>
-      {copyError && <span className="copy-error" role="status">Could not copy. Please select and copy the result.</span>}
+      {copyError && (
+        <span className="copy-error" role="status">
+          Could not copy. Please select and copy the result.
+        </span>
+      )}
     </div>
   );
 }

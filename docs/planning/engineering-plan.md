@@ -1,12 +1,12 @@
 # Multi-Document Intelligence Workbench: Engineering Plan
 
-**Purpose of this document:** explain *what* we are building, *why* it is designed this way, and *how* we will deliver it within the session. This is the document to walk through in the "Engineering Plan" recording. The detailed build instructions live in `spec.md`.
+**Purpose of this document:** explain _what_ we are building, _why_ it is designed this way, and _how_ we will deliver it within the session. This is the document to walk through in the "Engineering Plan" recording. The detailed build instructions live in `spec.md`.
 
 ---
 
 ## 1. Problem statement
 
-A reviewer (for example an onboarding or compliance analyst) has several documents about one subject: an application form, a licence, a bank statement, a financial summary. They need to ask a question such as *"Identify inconsistencies between the application form and supporting documents"* and get a **structured, source-traceable answer** rather than a wall of text.
+A reviewer (for example an onboarding or compliance analyst) has several documents about one subject: an application form, a licence, a bank statement, a financial summary. They need to ask a question such as _"Identify inconsistencies between the application form and supporting documents"_ and get a **structured, source-traceable answer** rather than a wall of text.
 
 The core engineering challenge is not "call an LLM". It is:
 
@@ -40,26 +40,26 @@ The core engineering challenge is not "call an LLM". It is:
 
 ## 3. Requirement traceability
 
-| Requirement from the brief | How we satisfy it |
-|---|---|
-| Upload multiple documents | Multi-file upload endpoint and drag-and-drop UI, max files per run |
-| At least two formats | PDF, TXT and CSV, each with a dedicated parser |
-| Extract content | Parser interface with one implementation per type, producing located segments |
-| User-defined prompt | Prompt box plus example prompt chips |
-| Analyse independently and collectively | Pass 1 (per document) then Pass 2 (cross-document) |
-| Structured output | Zod-validated schemas for both LLM passes |
-| Indicate supporting document per finding | Every finding carries `sources[]` (document, evidence quote, location) |
-| Copy output | "Copy as Markdown" and "Copy as JSON" |
-| Handle bad documents | Per-file status (`parsed`, `failed`, `unsupported`) with a human-readable reason; one bad file never blocks the batch |
-| Synthetic documents only | `samples/` with deliberately inconsistent fictional documents |
-| Strong TypeScript | `strict` mode, shared Zod-derived types across client and server |
-| Frontend/backend separation | Separate packages communicating only over a typed REST API |
-| Modular pipeline | Stages: validate, store, parse, chunk, extract, analyse, verify, persist |
-| Provenance | Field IDs plus server-side evidence verification |
-| Fact vs interpretation | `kind: extracted_fact | ai_interpretation` on every finding |
-| Secure file handling | Magic-byte check, size and count limits, generated object keys, private encrypted bucket |
-| Large content | Per-document character cap, chunked extraction, visible truncation warning |
-| Automated test | Vitest unit and integration tests (see section 11) |
+| Requirement from the brief               | How we satisfy it                                                                                                     |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Upload multiple documents                | Multi-file upload endpoint and drag-and-drop UI, max files per run                                                    |
+| At least two formats                     | PDF, TXT and CSV, each with a dedicated parser                                                                        |
+| Extract content                          | Parser interface with one implementation per type, producing located segments                                         |
+| User-defined prompt                      | Prompt box plus example prompt chips                                                                                  |
+| Analyse independently and collectively   | Pass 1 (per document) then Pass 2 (cross-document)                                                                    |
+| Structured output                        | Zod-validated schemas for both LLM passes                                                                             |
+| Indicate supporting document per finding | Every finding carries `sources[]` (document, evidence quote, location)                                                |
+| Copy output                              | "Copy as Markdown" and "Copy as JSON"                                                                                 |
+| Handle bad documents                     | Per-file status (`parsed`, `failed`, `unsupported`) with a human-readable reason; one bad file never blocks the batch |
+| Synthetic documents only                 | `samples/` with deliberately inconsistent fictional documents                                                         |
+| Strong TypeScript                        | `strict` mode, shared Zod-derived types across client and server                                                      |
+| Frontend/backend separation              | Separate packages communicating only over a typed REST API                                                            |
+| Modular pipeline                         | Stages: validate, store, parse, chunk, extract, analyse, verify, persist                                              |
+| Provenance                               | Field IDs plus server-side evidence verification                                                                      |
+| Fact vs interpretation                   | `kind: extracted_fact                                                                                                 | ai_interpretation` on every finding |
+| Secure file handling                     | Magic-byte check, size and count limits, generated object keys, private encrypted bucket                              |
+| Large content                            | Per-document character cap, chunked extraction, visible truncation warning                                            |
+| Automated test                           | Vitest unit and integration tests (see section 11)                                                                    |
 
 ## 4. Architecture
 
@@ -109,7 +109,7 @@ flowchart LR
    validate (size, extension, magic bytes) → SHA-256 → upload to S3 under a generated key → insert metadata row → parse from the in-memory buffer → store parse status, text length, truncation flag.
 3. **Analyse:** `POST /api/runs/:id/analyze` with the prompt.
    - **Pass 1:** one LLM call per document (per chunk for large documents) returns structured fields with evidence quotes. The server assigns each field a stable `fieldId`.
-   - **Pass 2:** one LLM call receives the user prompt and the *structured fields* from all documents (not raw text). It returns a summary, a comparison table and findings that reference `fieldId`s.
+   - **Pass 2:** one LLM call receives the user prompt and the _structured fields_ from all documents (not raw text). It returns a summary, a comparison table and findings that reference `fieldId`s.
    - **Hydrate and verify:** the server resolves each `fieldId` to its document, evidence and location, and checks the evidence quote actually appears in the parsed document text.
    - **Persist** findings and sources.
 4. **Fetch:** `GET /api/runs/:id` returns the run, documents, and results for rendering.
@@ -118,11 +118,11 @@ flowchart LR
 
 ### 6.1 Two-pass analysis, not one big prompt
 
-| | Pass 1: per document | Pass 2: collective |
-|---|---|---|
-| Input | One document's text (chunked if large) | Structured fields from all documents plus the user prompt |
-| Output | Fields: key, value, category, evidence quote, location | Summary, comparison table, findings |
-| Why | Preserves document boundaries; keeps context small; extraction is independent | Reasoning over compact structured data is cheaper, more reliable and more auditable than reasoning over raw text |
+|        | Pass 1: per document                                                          | Pass 2: collective                                                                                               |
+| ------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Input  | One document's text (chunked if large)                                        | Structured fields from all documents plus the user prompt                                                        |
+| Output | Fields: key, value, category, evidence quote, location                        | Summary, comparison table, findings                                                                              |
+| Why    | Preserves document boundaries; keeps context small; extraction is independent | Reasoning over compact structured data is cheaper, more reliable and more auditable than reasoning over raw text |
 
 ### 6.2 Provenance by reference, not by trust
 
@@ -165,25 +165,25 @@ Full DDL is in `spec.md`. S3 holds the file bytes; the DB holds metadata (origin
 
 ## 8. Technology choices and rationale
 
-| Choice | Rationale | Alternative considered |
-|---|---|---|
-| React + Vite + TypeScript | Mandatory; Vite gives the fastest setup | CRA (deprecated) |
-| Node + Express + TypeScript | Mandatory; Express is simple and well understood | Fastify (also fine) |
-| npm workspaces with a `shared` package | One source of truth for Zod schemas and types across client and server | Duplicated types |
-| SQLite (better-sqlite3) | Zero setup, relational, fast demo; repository layer isolates it | PostgreSQL (the production target) |
-| AWS S3 (SSE-S3, private) | Durable object storage; separates bytes from metadata | Local disk only |
-| Zod | Runtime validation of API input and LLM output; infers TS types | Hand-written validators |
-| Claude API with forced tool-call output | Reliable structured output; schema validated again server-side | Free-text JSON parsing |
-| `unpdf` for PDFs | Page-aware text extraction, TypeScript friendly | `pdf-parse`, `pdfjs-dist` |
-| `papaparse` for CSV | Robust, streaming-capable | Hand-rolled split |
-| `file-type` for magic bytes | Do not trust extension or client MIME | MIME header only |
-| Vitest + Supertest | Fast TS-native testing | Jest |
+| Choice                                  | Rationale                                                              | Alternative considered             |
+| --------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------- |
+| React + Vite + TypeScript               | Mandatory; Vite gives the fastest setup                                | CRA (deprecated)                   |
+| Node + Express + TypeScript             | Mandatory; Express is simple and well understood                       | Fastify (also fine)                |
+| npm workspaces with a `shared` package  | One source of truth for Zod schemas and types across client and server | Duplicated types                   |
+| SQLite (better-sqlite3)                 | Zero setup, relational, fast demo; repository layer isolates it        | PostgreSQL (the production target) |
+| AWS S3 (SSE-S3, private)                | Durable object storage; separates bytes from metadata                  | Local disk only                    |
+| Zod                                     | Runtime validation of API input and LLM output; infers TS types        | Hand-written validators            |
+| Claude API with forced tool-call output | Reliable structured output; schema validated again server-side         | Free-text JSON parsing             |
+| `unpdf` for PDFs                        | Page-aware text extraction, TypeScript friendly                        | `pdf-parse`, `pdfjs-dist`          |
+| `papaparse` for CSV                     | Robust, streaming-capable                                              | Hand-rolled split                  |
+| `file-type` for magic bytes             | Do not trust extension or client MIME                                  | MIME header only                   |
+| Vitest + Supertest                      | Fast TS-native testing                                                 | Jest                               |
 
 ## 9. Security and error handling
 
 **Security**
 
-- Allowlist of extensions *and* magic-byte verification; client MIME is ignored.
+- Allowlist of extensions _and_ magic-byte verification; client MIME is ignored.
 - Size limit per file and file count limit per run.
 - Object keys are generated (`runs/{runId}/{documentId}`); user filenames are never used in paths. Original names are stored as data only.
 - S3 bucket: block all public access, default encryption, least-privilege IAM (Put/Get/Delete on one prefix), credentials only from environment.
@@ -209,41 +209,41 @@ Full DDL is in `spec.md`. S3 holds the file bytes; the DB holds metadata (origin
 
 ## 11. Testing strategy
 
-| Test | Type | What it proves |
-|---|---|---|
-| File validator rejects a renamed executable and oversized files | Unit | Secure file handling |
-| Evidence verifier flags a fabricated quote | Unit | Provenance integrity |
-| Zod schemas reject malformed LLM output; repair retry works | Unit | Structured output |
-| CSV parser computes correct totals | Unit | Deterministic facts |
+| Test                                                                                                       | Type        | What it proves                        |
+| ---------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------- |
+| File validator rejects a renamed executable and oversized files                                            | Unit        | Secure file handling                  |
+| Evidence verifier flags a fabricated quote                                                                 | Unit        | Provenance integrity                  |
+| Zod schemas reject malformed LLM output; repair retry works                                                | Unit        | Structured output                     |
+| CSV parser computes correct totals                                                                         | Unit        | Deterministic facts                   |
 | Full pipeline on `samples/` with the mock provider returns the planted discrepancies, each with ≥2 sources | Integration | End-to-end correctness and provenance |
-| Upload route with one good and one corrupt file returns mixed statuses | Integration | Graceful error handling |
+| Upload route with one good and one corrupt file returns mixed statuses                                     | Integration | Graceful error handling               |
 
 ## 12. Delivery plan for the session
 
 Adjust the time-boxes to the time you have. Commit at the end of every phase.
 
-| Phase | Work | Deliverable |
-|---|---|---|
-| 0 | Create GitHub repo, start screen recording, record the plan walkthrough | Repo and Engineering Plan recording |
-| 1 | Monorepo scaffold, shared package, lint and TS config | Compiling skeleton |
-| 2 | DB schema, repositories, storage providers (local first, then S3) | Persistence layer |
-| 3 | Upload route, validation, parsers | Upload to parsed documents |
-| 4 | LLM interface, Zod schemas, mock provider, pipeline | End-to-end flow with mock |
-| 5 | Claude provider, verification, hydration | Real analysis |
-| 6 | React UI: upload, prompt, result tabs, source chips, copy | Usable product |
-| 7 | Samples, tests, error-path polish | Test suite green |
-| 8 | README, final cleanup, record the execution demo | Submission |
+| Phase | Work                                                                    | Deliverable                         |
+| ----- | ----------------------------------------------------------------------- | ----------------------------------- |
+| 0     | Create GitHub repo, start screen recording, record the plan walkthrough | Repo and Engineering Plan recording |
+| 1     | Monorepo scaffold, shared package, lint and TS config                   | Compiling skeleton                  |
+| 2     | DB schema, repositories, storage providers (local first, then S3)       | Persistence layer                   |
+| 3     | Upload route, validation, parsers                                       | Upload to parsed documents          |
+| 4     | LLM interface, Zod schemas, mock provider, pipeline                     | End-to-end flow with mock           |
+| 5     | Claude provider, verification, hydration                                | Real analysis                       |
+| 6     | React UI: upload, prompt, result tabs, source chips, copy               | Usable product                      |
+| 7     | Samples, tests, error-path polish                                       | Test suite green                    |
+| 8     | README, final cleanup, record the execution demo                        | Submission                          |
 
 ## 13. Risks and mitigations
 
-| Risk | Mitigation |
-|---|---|
-| Time pressure | Build with the mock provider first so the flow is complete early; the real LLM is a swap |
-| LLM returns malformed JSON | Forced tool call, Zod validation, one repair retry |
-| LLM hallucinates evidence | Verification step and `verified` flag |
-| PDF parsing quirks | Use clean text-based sample PDFs; report scanned PDFs as unreadable |
-| AWS setup friction | Local storage driver; create the bucket and IAM user before recording |
-| Scope creep | Anything outside section 2 goes into README limitations |
+| Risk                       | Mitigation                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| Time pressure              | Build with the mock provider first so the flow is complete early; the real LLM is a swap |
+| LLM returns malformed JSON | Forced tool call, Zod validation, one repair retry                                       |
+| LLM hallucinates evidence  | Verification step and `verified` flag                                                    |
+| PDF parsing quirks         | Use clean text-based sample PDFs; report scanned PDFs as unreadable                      |
+| AWS setup friction         | Local storage driver; create the bucket and IAM user before recording                    |
+| Scope creep                | Anything outside section 2 goes into README limitations                                  |
 
 ## 14. Productionisation (for the README)
 

@@ -58,7 +58,9 @@ export function UploadPanel({
           <p className="eyebrow">01 / DOCUMENTS</p>
           <h2 id="upload-heading">Add your documents</h2>
         </div>
-        <span className="step-mark" aria-hidden="true">01</span>
+        <span className="step-mark" aria-hidden="true">
+          01
+        </span>
       </div>
       <div
         className={`dropzone${dragging ? " dropzone-active" : ""}${disabled || uploading ? " dropzone-disabled" : ""}`}
@@ -68,14 +70,17 @@ export function UploadPanel({
         }}
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          if (
+            !event.currentTarget.contains(event.relatedTarget as Node | null)
+          ) {
             setDragging(false);
           }
         }}
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          if (!disabled && !uploading) void acceptFiles(event.dataTransfer.files);
+          if (!disabled && !uploading)
+            void acceptFiles(event.dataTransfer.files);
         }}
       >
         <input
@@ -85,22 +90,41 @@ export function UploadPanel({
           multiple
           accept=".pdf,.txt,.csv"
           disabled={disabled || uploading}
-          onChange={(event) => void acceptFiles(event.currentTarget.files ?? [])}
+          onChange={(event) =>
+            void acceptFiles(event.currentTarget.files ?? [])
+          }
           aria-label="Choose documents to upload"
         />
-        <div className="upload-icon" aria-hidden="true">↑</div>
-        <div>
-          <p className="dropzone-title">Drop files here or <button
-            className="text-button"
-            type="button"
-            disabled={disabled || uploading}
-            onClick={() => inputRef.current?.click()}
-          >browse your device</button></p>
-          <p className="dropzone-hint">PDF, TXT, or CSV · up to 10 MB per file · 10 files per run</p>
+        <div className="upload-icon" aria-hidden="true">
+          ↑
         </div>
-        {uploading && <span className="upload-progress" role="status">Uploading…</span>}
+        <div>
+          <p className="dropzone-title">
+            Drop files here or{" "}
+            <button
+              className="text-button"
+              type="button"
+              disabled={disabled || uploading}
+              onClick={() => inputRef.current?.click()}
+            >
+              browse your device
+            </button>
+          </p>
+          <p className="dropzone-hint">
+            PDF, TXT, or CSV · up to 10 MB per file · 10 files per run
+          </p>
+        </div>
+        {uploading && (
+          <span className="upload-progress" role="status">
+            Uploading…
+          </span>
+        )}
       </div>
-      {notice && <p className="inline-notice" role="alert">{notice}</p>}
+      {notice && (
+        <p className="inline-notice" role="alert">
+          {notice}
+        </p>
+      )}
     </section>
   );
 }

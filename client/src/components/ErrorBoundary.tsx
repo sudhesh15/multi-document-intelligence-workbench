@@ -8,7 +8,10 @@ interface ErrorBoundaryState {
   failed: boolean;
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
   state: ErrorBoundaryState = { failed: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
@@ -23,7 +26,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <p className="eyebrow">WORKSPACE ERROR</p>
           <h1>We hit an unexpected issue.</h1>
           <p>Your documents are unchanged. Reload the workspace to continue.</p>
-          <button className="primary-button" type="button" onClick={() => window.location.reload()}>Reload workspace</button>
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Reload workspace
+          </button>
         </main>
       );
     }

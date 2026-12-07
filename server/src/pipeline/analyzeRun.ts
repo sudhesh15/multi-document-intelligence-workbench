@@ -324,19 +324,21 @@ export class AnalysisService {
     return this.fields.listByRunId(runId).flatMap((field) => {
       const document = documentsById.get(field.documentId);
       if (!document || document.status !== "parsed") return [];
-      return [{
-        documentId: document.id,
-        documentName: document.originalName,
-        fieldId: field.id,
-        key: field.key,
-        label: field.label,
-        value: field.value,
-        category: field.category,
-        evidence: field.evidence,
-        location: field.location,
-        verified: field.verified,
-        origin: field.origin,
-      }];
+      return [
+        {
+          documentId: document.id,
+          documentName: document.originalName,
+          fieldId: field.id,
+          key: field.key,
+          label: field.label,
+          value: field.value,
+          category: field.category,
+          evidence: field.evidence,
+          location: field.location,
+          verified: field.verified,
+          origin: field.origin,
+        },
+      ];
     });
   }
 
